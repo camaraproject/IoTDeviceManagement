@@ -114,6 +114,7 @@ Feature: CAMARA eSIM Profile Management API, vwip - Error and semantic scenarios
       | delete         | deleteEsimProfile      |
       | set-fallback   | setFallbackEsimProfile |
       | retrieve-status| getEsimProfileStatus   |
+      | operations/{operationId} | retrieveOperation |
 
   @esim_profile_errors_403_01_missing_scope
   Scenario Outline: <operationId> is rejected when the access token lacks the required scope
@@ -133,6 +134,7 @@ Feature: CAMARA eSIM Profile Management API, vwip - Error and semantic scenarios
       | delete         | deleteEsimProfile      | iot-device-management:esim-profiles:delete         |
       | set-fallback   | setFallbackEsimProfile | iot-device-management:esim-profiles:set-fallback   |
       | retrieve-status| getEsimProfileStatus   | iot-device-management:esim-profiles:retrieve-status|
+      | operations/{operationId} | retrieveOperation | iot-device-management:esim-profiles:retrieve-operation |
 
   # -------------------------------------------------------------------------
   # 404 - Identifier / resource not found
