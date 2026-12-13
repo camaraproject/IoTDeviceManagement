@@ -234,6 +234,58 @@ Feature: CAMARA eSIM Profile Management API, vwip - Error and semantic scenarios
     And the response property "$.message" contains a user friendly text
 
   # -------------------------------------------------------------------------
+  # 429 - Rate limiting and quota
+  # -------------------------------------------------------------------------
+
+  @esim_profile_errors_429_01_too_many_requests
+  # To test this scenario, the environment has to be configured to reject requests once the threshold limit is reached
+  Scenario Outline: <operationId> is rejected when the request rate threshold is reached
+    Given the resource "/esim-profile-management/vwip/<endpoint>"
+    And a valid request for "<operationId>"
+    And the threshold of requests has been reached
+    When the request "<operationId>" is sent
+    Then the response status code is 429
+    And the response header "Content-Type" is "application/json"
+    And the response header "x-correlator" has same value as the request header "x-correlator"
+    And the response property "$.status" is 429
+    And the response property "$.code" is "TOO_MANY_REQUESTS"
+    And the response property "$.message" contains a user friendly text
+
+    Examples:
+      | endpoint                 | operationId            |
+      | download                 | downloadEsimProfile    |
+      | enable                   | enableEsimProfile      |
+      | disable                  | disableEsimProfile     |
+      | delete                   | deleteEsimProfile      |
+      | set-fallback             | setFallbackEsimProfile |
+      | retrieve-status          | getEsimProfileStatus   |
+      | operations/{operationId} | retrieveOperation      |
+
+  @esim_profile_errors_429_02_quota_exceeded
+  # To test this scenario, the environment has to be configured with a business quota that the API consumer has already used up
+  Scenario Outline: <operationId> is rejected when the API consumer has exceeded its quota
+    Given the resource "/esim-profile-management/vwip/<endpoint>"
+    And a valid request for "<operationId>"
+    And the API consumer has exceeded its business quota of requests
+    When the request "<operationId>" is sent
+    Then the response status code is 429
+    And the response header "Content-Type" is "application/json"
+    And the response header "x-correlator" has same value as the request header "x-correlator"
+    And the response property "$.status" is 429
+    And the response property "$.code" is "QUOTA_EXCEEDED"
+    And the response property "$.message" contains a user friendly text
+
+    Examples:
+      | endpoint                 | operationId            |
+      | download                 | downloadEsimProfile    |
+      | enable                   | enableEsimProfile      |
+      | disable                  | disableEsimProfile     |
+      | delete                   | deleteEsimProfile      |
+      | set-fallback             | setFallbackEsimProfile |
+      | retrieve-status          | getEsimProfileStatus   |
+      | operations/{operationId} | retrieveOperation      |
+
+  # -------------------------------------------------------------------------
   # 200 - Asynchronous FAILED outcome (semantic branch of the async model)
   # -------------------------------------------------------------------------
 
