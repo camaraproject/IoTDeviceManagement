@@ -7,6 +7,7 @@ Feature: CAMARA eSIM Profile Management API, vwip - Error and semantic scenarios
   # Testing assets:
   # * A valid EID for a device with an eUICC
   # * A valid ICCID for an existing eSIM Profile in ENABLED state
+  # * A valid ICCID for an existing eSIM Profile in DISABLED state
   # * A valid EID and a valid ICCID that are each individually schema-compliant, but where
   #   the ICCID is NOT installed on the eUICC identified by that EID (unpaired combination)
   # * An EID and an ICCID that are schema-compliant but do not identify any existing device/profile
@@ -168,7 +169,7 @@ Feature: CAMARA eSIM Profile Management API, vwip - Error and semantic scenarios
     And the response property "$.message" contains a user friendly text
 
   # -------------------------------------------------------------------------
-  # 409 - State-precondition conflict (delete and set-fallback require DISABLED)
+  # 409 - State-precondition conflict (delete and set-fallback require DISABLED, enable requires DISABLED, disable requires ENABLED)
   # -------------------------------------------------------------------------
 
   @esim_profile_errors_409_01_enabled_profile
@@ -186,6 +187,22 @@ Feature: CAMARA eSIM Profile Management API, vwip - Error and semantic scenarios
       | endpoint     | operationId            |
       | delete       | deleteEsimProfile      |
       | set-fallback | setFallbackEsimProfile |
+
+  @esim_profile_errors_409_02_profile_already_in_target_state
+  Scenario Outline: <operationId> is rejected when the target eSIM Profile is already <state>
+    Given the resource "/esim-profile-management/vwip/<endpoint>"
+    And the request body property "$.esimProfile.iccid" is set to a valid ICCID for an eSIM Profile in <state> state
+    When the request "<operationId>" is sent
+    Then the response status code is 409
+    And the response header "x-correlator" has the same value as the request header "x-correlator"
+    And the response property "$.status" is 409
+    And the response property "$.code" is "INCOMPATIBLE_STATE"
+    And the response property "$.message" contains a user friendly text
+
+    Examples:
+      | endpoint | operationId        | state    |
+      | enable   | enableEsimProfile  | ENABLED  |
+      | disable  | disableEsimProfile | DISABLED |
 
   # -------------------------------------------------------------------------
   # 422 - Semantic identifier-pairing check
