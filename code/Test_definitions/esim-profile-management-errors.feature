@@ -156,6 +156,7 @@ Feature: CAMARA eSIM Profile Management API, vwip - Error and semantic scenarios
       | delete         | deleteEsimProfile      | $.esimProfile.iccid  | eSIM Profile |
       | set-fallback   | setFallbackEsimProfile | $.esimProfile.iccid  | eSIM Profile |
       | retrieve-status| getEsimProfileStatus   | $.esimProfile.iccid  | eSIM Profile |
+      | retrieve-status| getEsimProfileStatus   | $.esimProfile.eid    | device       |
 
   @esim_profile_errors_404_02_operation_not_found
   Scenario: Retrieve operation is rejected when the operationId is unknown or expired
