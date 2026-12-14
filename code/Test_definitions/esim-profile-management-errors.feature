@@ -14,6 +14,8 @@ Feature: CAMARA eSIM Profile Management API, vwip - Error and semantic scenarios
   #   completes with a FAILED outcome, and the operationId of such an operation
   # * A valid ICCID for an existing eSIM Profile that is not eligible to serve as a
   #   fallback (so that set-fallback is not applicable to it)
+  # * A valid ICCID for an existing eSIM Profile for which enable, disable or delete is not
+  #   applicable (for example, a Profile Policy Rule that does not allow disabling or deletion)
   #
   # Note: Unless a scenario states otherwise, request bodies are assumed to be otherwise
   # valid, with only the property under test deviating.
@@ -232,6 +234,23 @@ Feature: CAMARA eSIM Profile Management API, vwip - Error and semantic scenarios
     And the response property "$.status" is 422
     And the response property "$.code" is "SERVICE_NOT_APPLICABLE"
     And the response property "$.message" contains a user friendly text
+
+  @esim_profile_errors_422_04_service_not_applicable_operation
+  Scenario Outline: <operationId> is rejected when the operation is not applicable to the target eSIM Profile
+    Given the resource "/esim-profile-management/vwip/<endpoint>"
+    And the request body property "$.esimProfile.iccid" is set to a valid ICCID for an eSIM Profile for which <endpoint> is not applicable
+    When the request "<operationId>" is sent
+    Then the response status code is 422
+    And the response header "x-correlator" has the same value as the request header "x-correlator"
+    And the response property "$.status" is 422
+    And the response property "$.code" is "SERVICE_NOT_APPLICABLE"
+    And the response property "$.message" contains a user friendly text
+
+    Examples:
+      | endpoint | operationId        |
+      | enable   | enableEsimProfile  |
+      | disable  | disableEsimProfile |
+      | delete   | deleteEsimProfile  |
 
   # -------------------------------------------------------------------------
   # 200 - Asynchronous FAILED outcome (semantic branch of the async model)
